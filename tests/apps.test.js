@@ -211,6 +211,32 @@ describe('withAwsRegion', () => {
     expect(withAwsRegion('https://x.com/', 'AWS', '')).toBe('https://x.com/');
   });
 
+  it('leaves an app alone whose name only has the letters "aws" inside another word', () => {
+    // Each of these was sent to the AWS console instead of to the app.
+    for (const name of ['Lawson HR', 'Bylaws', 'Drawstring', 'DAWSON BENEFITS', 'Paws & Claws']) {
+      expect(withAwsRegion(launcher, name, 'eu-central-1'), name).toBe(launcher);
+    }
+  });
+
+  it('takes "aws" as a word however the name is written', () => {
+    const names = [
+      'AWS',
+      'aws-prod',
+      'My AWS',
+      'Amazon Web Services (AWS)',
+      'AWS_123456789012',
+      'Aws sandbox',
+      'AWS2',
+      // No separator, the capitals mark the word.
+      'AWSProd',
+      'MyAWS',
+    ];
+    for (const name of names) {
+      const out = new URL(withAwsRegion(launcher, name, 'eu-central-1'));
+      expect(out.searchParams.has('RelayState'), name).toBe(true);
+    }
+  });
+
   it('does not overwrite an existing RelayState', () => {
     const url = `${launcher}&RelayState=https%3A%2F%2Fexisting`;
     expect(withAwsRegion(url, 'AWS', 'eu-central-1')).toBe(url);
