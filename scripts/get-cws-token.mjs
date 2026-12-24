@@ -5,7 +5,7 @@
 //   node scripts/get-cws-token.mjs <CLIENT_ID> <CLIENT_SECRET>
 //
 // It opens Google's consent screen, captures the loopback redirect, exchanges
-// the code, and prints the refresh token plus the gh command to store it.
+// the code, and prints the refresh token plus the gh command that asks for it.
 // Nothing is sent anywhere except to Google's OAuth endpoint.
 
 import http from 'node:http';
@@ -60,10 +60,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('Done — refresh token captured. You can close this tab.');
     console.log(`\n=== CHROME_REFRESH_TOKEN ===\n${data.refresh_token}\n`);
-    console.log('Store it with:');
-    console.log(
-      `  gh secret set CHROME_REFRESH_TOKEN --repo sapn95/beeline --body "${data.refresh_token}"`,
-    );
+    // The command is printed WITHOUT the token. Run with `--body "<token>"` it
+    // would leave a long-lived store credential in the shell history and show
+    // it in the process list; without the flag gh asks for the value instead.
+    console.log('Store it with this command. It asks for the value: paste the token there.');
+    console.log('  gh secret set CHROME_REFRESH_TOKEN --repo sapn95/beeline');
     server.close();
   } catch (err) {
     res.writeHead(500).end(`Token exchange failed: ${err.message}`);
