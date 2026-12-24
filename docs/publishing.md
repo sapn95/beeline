@@ -73,8 +73,10 @@ Follow Google's guide:
 ```bash
 gh secret set CHROME_EXTENSION_ID  --body "ahcijedndjdoigcipppnkklgmlndkhka"
 gh secret set CHROME_CLIENT_ID     --body "<client id>"
-gh secret set CHROME_CLIENT_SECRET --body "<client secret>"
-gh secret set CHROME_REFRESH_TOKEN --body "<refresh token>"
+# The two that are secret go in without --body: gh then asks for the value, so
+# it never sits in the shell history or shows in the process list.
+gh secret set CHROME_CLIENT_SECRET
+gh secret set CHROME_REFRESH_TOKEN
 ```
 
 Or in the UI — Repo → **Settings → Secrets and variables → Actions → New
@@ -103,7 +105,7 @@ Renewing by hand, when it does expire (`invalid_grant` in the release log):
 
 ```bash
 node scripts/get-cws-token.mjs <CLIENT_ID> <CLIENT_SECRET>   # BROWSER="Google Chrome"
-gh secret set CHROME_REFRESH_TOKEN --body "<the new token>"
+gh secret set CHROME_REFRESH_TOKEN   # asks for the value: paste the new token there
 ```
 
 Then re-publish the version that missed its store — **Actions → Release → Run

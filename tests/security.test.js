@@ -44,3 +44,28 @@ describe('source security', () => {
     }
   });
 });
+
+describe('store credentials', () => {
+  // `gh secret set NAME --body "<value>"` leaves the value in the shell history
+  // and shows it in the process list for as long as gh runs. The token helper,
+  // the publishing notes and the reminder issue each give the command for the
+  // long-lived store secrets, so each must give the form that asks instead.
+  const ROOT = fileURLToPath(new URL('..', import.meta.url));
+  const PLACES = [
+    'scripts/get-cws-token.mjs',
+    'docs/publishing.md',
+    '.github/workflows/credentials-check.yml',
+  ];
+  const SECRET_ON_THE_COMMAND_LINE =
+    /gh secret set\s+(CHROME_CLIENT_SECRET|CHROME_REFRESH_TOKEN|AMO_JWT_SECRET)\b.*--body/;
+
+  it('never puts a store secret on a command line', () => {
+    for (const place of PLACES) {
+      const text = readFileSync(join(ROOT, place), 'utf8');
+      // The command is there at all, or this would pass on an empty file.
+      expect(text, place).toContain('gh secret set CHROME_REFRESH_TOKEN');
+      const lines = text.split('\n').filter((line) => SECRET_ON_THE_COMMAND_LINE.test(line));
+      expect(lines, place).toEqual([]);
+    }
+  });
+});
