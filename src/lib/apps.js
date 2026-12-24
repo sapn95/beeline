@@ -407,17 +407,31 @@ export function isSuspectRead(
   return absent > Math.max(floor, known.length * maxMissingRatio);
 }
 
-/** For apps with "aws" in the name, steer the launch to a given AWS region:
+// "aws" has to stand as a word of its own in the name. Looking for the three
+// letters anywhere took "Lawson HR" and "Bylaws" for AWS accounts and sent
+// them to the AWS console. A word ends at anything that is not a letter; the
+// second pattern takes the capitals of a name written without a separator
+// ("AWSProd", "MyAWS"), where the change of case is the only boundary.
+const AWS_WORD = /(^|[^a-z])aws([^a-z]|$)/i;
+const AWS_CAPITALS = /(^|[^A-Z])AWS([^a-z]|$)/;
+
+function namesAws(name) {
+  const text = String(name ?? '');
+  return AWS_WORD.test(text) || AWS_CAPITALS.test(text);
+}
+
+/** For apps with the word "aws" in the name, steer the launch to a given AWS
+ * region:
  * - a direct AWS console URL gets a `region` query param;
  * - an IdP-initiated SSO launcher URL gets a SAML `RelayState` pointing at the
  *   regional console (whether Entra honours this is tenant-dependent — test it).
- * No-ops when region is empty, the name has no "aws", a RelayState already
+ * No-ops when region is empty, the name has no word "aws", a RelayState already
  * exists, or the URL can't be parsed. Pure + unit-tested.
  * `samlRelayState: false` keeps only the console `region` rewrite — for targets
  * that are not an SSO launch URL (a bookmark), where a stray RelayState
  * parameter would just be noise on someone else's URL. */
 export function withAwsRegion(url, name, region, { samlRelayState = true } = {}) {
-  if (!region || !/aws/i.test(String(name ?? ''))) return url;
+  if (!region || !namesAws(name)) return url;
   try {
     const u = new URL(url);
     if (/(^|\.)(console\.)?aws\.amazon\.com$/i.test(u.host)) {
