@@ -134,7 +134,9 @@ git push --follow-tags
    stops there if anything is red — no bump, no tag, nothing published;
 3. picks the bump from the Conventional Commits since that tag (`feat:` → minor,
    `!` / `BREAKING CHANGE` → major, otherwise patch), runs `npm version`, and
-   pushes the commit + tag;
+   lands that commit on `main` through a pull request of its own
+   (`release/vX.Y.Z`, squash-merged once the required checks are green). The
+   tag is made on the merged commit, not pushed with the branch;
 4. continues into the normal build → GitHub release → store publish steps in the
    same run.
 
@@ -269,7 +271,7 @@ here rather than rediscovered.
   `Buffer` appended to a `FormData` goes out as `application/octet-stream`, and
   a perfectly good PNG comes back as _"Images must be either PNG or JPG."_ Wrap
   it: `new Blob([buf], { type: 'image/png' })`.
-- **Uploads are paced about 21 seconds apart.** Preview create and delete count
+- **Uploads are paced 23 seconds apart.** Preview create and delete count
   against the same add-on submission throttle as the version upload that
   `web-ext sign` made minutes earlier — 3 a minute, 10 an hour — and a naive
   loop `429`s on its fourth call. A sync that would need more than the hour's
