@@ -78,9 +78,9 @@ actually has bound.)
   is empty.
 - 🔎 **Fallback search** — when nothing matches what you typed, hit Enter to
   search My Apps or your default web search engine (configurable in settings).
-- 🔒 **Private by design** — everything stays in your browser; no telemetry. Host
-  access to `myapplications.microsoft.com` is requested only when you first
-  import or sync.
+- 🔒 **Private by design** — your app list and launch counts stay in your browser;
+  no telemetry. Host access to `myapplications.microsoft.com` is requested only
+  when you first import or sync.
 
 ## Visuals
 
@@ -219,8 +219,10 @@ address is stored, and each time the popup draws that row the image is loaded
 from the host My Apps served it from. An app list imported from a JSON file can
 carry such an address too, so import only a file you trust. Every other icon
 comes from the browser's own local cache, not from a favicon service. The only
-host access is `myapplications.microsoft.com`, used on demand to import/sync
-your own app tiles.
+host access is `myapplications.microsoft.com`, used to read your own app tiles:
+when you import, and after that by itself when you visit that page and, on a
+timer, from a tab of it that is still open. Both can be switched off in the
+settings.
 Full details are in [PRIVACY.md](PRIVACY.md).
 
 ## Conventions
