@@ -149,7 +149,7 @@ export function normalizeApp(raw) {
     .trim()
     .replace(/\s+/g, ' ')
     // Heal stray spaces around a hyphen joining a token (My Apps stores some apps
-    // as e.g. "S-SBB -SAP-DEV2"); leave real " - " separators alone.
+    // as e.g. "S-ACME -SAP-DEV2"); leave real " - " separators alone.
     .replace(/ -(\S)/g, '-$1')
     .replace(/(\S)- /g, '$1-');
   const url = String(raw.url ?? '').trim();
