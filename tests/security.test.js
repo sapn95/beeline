@@ -44,3 +44,41 @@ describe('source security', () => {
     }
   });
 });
+
+describe('store credentials', () => {
+  // `gh secret set NAME --body "<value>"` leaves the value in the shell history
+  // and shows it in the process list for as long as gh runs. The token helper,
+  // the publishing notes and the reminder issue each give the command for the
+  // long-lived store secrets, so each must give the form that asks instead.
+  const ROOT = fileURLToPath(new URL('..', import.meta.url));
+  const PLACES = [
+    'scripts/get-cws-token.mjs',
+    'docs/publishing.md',
+    '.github/workflows/credentials-check.yml',
+  ];
+  const COMMAND =
+    /gh secret set\s+(CHROME_CLIENT_SECRET|CHROME_REFRESH_TOKEN|AMO_JWT_SECRET)\b(.*)/;
+
+  /** What each place writes behind the name of a store secret. */
+  function argumentsIn(place) {
+    const lines = readFileSync(join(ROOT, place), 'utf8').split('\n');
+    const found = lines.map((line) => COMMAND.exec(line)?.[2]).filter((rest) => rest !== undefined);
+    // The command is there at all, or this would pass on an empty file.
+    expect(found.length, place).toBeGreaterThan(0);
+    return found;
+  }
+
+  it('never gives gh a store secret as an argument', () => {
+    for (const place of PLACES) {
+      for (const rest of argumentsIn(place)) expect(rest, place).not.toMatch(/\s(--body|-b)/);
+    }
+  });
+
+  it('gives a command that can be pasted as it stands', () => {
+    // An interactive zsh, the shell of a Mac, does not take # for a comment: gh
+    // would get every word of the remark as an argument and refuse the command.
+    for (const place of PLACES) {
+      for (const rest of argumentsIn(place)) expect(rest, place).not.toContain('#');
+    }
+  });
+});
