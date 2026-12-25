@@ -407,24 +407,34 @@ export function isSuspectRead(
   return absent > Math.max(floor, known.length * maxMissingRatio);
 }
 
+// "aws" as a word of a name, not as three letters inside one: "Lawson HR" and
+// "Bylaws" are no AWS accounts. It has to begin a word, after anything that is
+// not a letter or where the case changes ("MyAws"), and no small letter may
+// follow: "AWSProd" and "AWSSSO" count, "Awstats" and "AWSome" do not.
+const AWS_WORD = /(?<![A-Z])A(WS|ws)(?![a-z])|(?<![A-Za-z])aws(?![a-z])/;
+
 /** For apps with "aws" in the name, steer the launch to a given AWS region:
  * - a direct AWS console URL gets a `region` query param;
  * - an IdP-initiated SSO launcher URL gets a SAML `RelayState` pointing at the
- *   regional console (whether Entra honours this is tenant-dependent — test it).
+ *   regional console (whether Entra honours this is tenant-dependent — test it),
+ *   but only when "aws" is a word of the name.
  * No-ops when region is empty, the name has no "aws", a RelayState already
  * exists, or the URL can't be parsed. Pure + unit-tested.
  * `samlRelayState: false` keeps only the console `region` rewrite — for targets
  * that are not an SSO launch URL (a bookmark), where a stray RelayState
  * parameter would just be noise on someone else's URL. */
 export function withAwsRegion(url, name, region, { samlRelayState = true } = {}) {
-  if (!region || !/aws/i.test(String(name ?? ''))) return url;
+  const text = String(name ?? '');
+  if (!region || !/aws/i.test(text)) return url;
   try {
     const u = new URL(url);
     if (/(^|\.)(console\.)?aws\.amazon\.com$/i.test(u.host)) {
       if (!u.searchParams.has('region')) u.searchParams.set('region', region);
       return u.toString();
     }
-    if (!samlRelayState) return url;
+    // A launcher address says nothing about what it opens, so the name decides
+    // alone, and any other app would be sent to the AWS console.
+    if (!samlRelayState || !AWS_WORD.test(text)) return url;
     if (!u.searchParams.has('RelayState')) {
       u.searchParams.set(
         'RelayState',

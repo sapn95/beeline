@@ -211,6 +211,58 @@ describe('withAwsRegion', () => {
     expect(withAwsRegion('https://x.com/', 'AWS', '')).toBe('https://x.com/');
   });
 
+  it('leaves an app alone whose name only has the letters "aws" inside another word', () => {
+    // Each of these was sent to the AWS console instead of to the app.
+    const names = [
+      'Lawson HR',
+      'Bylaws',
+      'Drawstring',
+      'DAWSON BENEFITS',
+      'Paws & Claws',
+      // The letters stand at the start of the word, which then goes on.
+      'Awstats',
+      'AWSome',
+      'awsome cards',
+      // A change of case close by, but not at the letters.
+      'LawsHR',
+    ];
+    for (const name of names) {
+      expect(withAwsRegion(launcher, name, 'eu-central-1'), name).toBe(launcher);
+    }
+  });
+
+  it('takes "aws" as a word however the name is written', () => {
+    const names = [
+      'AWS',
+      'aws-prod',
+      'My AWS',
+      'Amazon Web Services (AWS)',
+      'AWS_123456789012',
+      'Aws sandbox',
+      'AWS2',
+      // No separator, the change of case marks the word.
+      'AWSProd',
+      'MyAWS',
+      'AwsProd',
+      'MyAws',
+      'awsSso',
+      // All in capitals, and the word comes first.
+      'AWSSSO',
+    ];
+    for (const name of names) {
+      const out = new URL(withAwsRegion(launcher, name, 'eu-central-1'));
+      expect(out.searchParams.has('RelayState'), name).toBe(true);
+    }
+  });
+
+  it('asks for no word on the AWS console itself, where the address says enough', () => {
+    const url = 'https://console.aws.amazon.com/console/home';
+    for (const name of ['awsprod', 'MYAWS']) {
+      expect(withAwsRegion(url, name, 'eu-west-1'), name).toBe(`${url}?region=eu-west-1`);
+    }
+    expect(withAwsRegion(url, 'Cloud bill', 'eu-west-1')).toBe(url);
+  });
+
   it('does not overwrite an existing RelayState', () => {
     const url = `${launcher}&RelayState=https%3A%2F%2Fexisting`;
     expect(withAwsRegion(url, 'AWS', 'eu-central-1')).toBe(url);
