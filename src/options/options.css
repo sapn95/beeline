@@ -227,8 +227,8 @@ kbd {
 
 .apps .app-name {
   font-weight: 500;
-  /* Cut the FRONT, as the popup does: with names like "Acme AWS storage-service-
-   * prod" the shared prefix is what you already know and the tail is what
+  /* Cut the FRONT, as the popup does: with names like "SBB AWS fsx-filerservice-
+   * bkv-prod" the shared prefix is what you already know and the tail is what
    * tells one row from the next. */
   white-space: nowrap;
   overflow: hidden;

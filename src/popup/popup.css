@@ -122,7 +122,7 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  /* Cut the FRONT, not the back. These names run "Acme AWS storage-service-…"
+  /* Cut the FRONT, not the back. These names run "SBB AWS fsx-filerservice-…"
    * — the shared prefix is the part you already know and the tail is what tells
    * one from the next, so an ellipsis at the end hides the only useful half.
    * `direction: rtl` is what moves the ellipsis to the start. NOT paired with

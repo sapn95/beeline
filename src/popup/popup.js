@@ -408,7 +408,7 @@ function renderItem(r, i) {
   // the wrong one signs in as the wrong person.
   // A container is shown as COLOUR, not as words: at a glance, in a list where
   // the two rows are otherwise identical, a red edge against a pink one reads
-  // instantly where "Work · outlook.office.com" has to be parsed. The same
+  // instantly where "SBB · outlook.office.com" has to be parsed. The same
   // colour Firefox paints that container's tabs with, so it is already learned.
   // The name still goes in the tooltip, for anyone who needs it spelled out and
   // for a colour nobody can tell apart.

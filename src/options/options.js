@@ -68,7 +68,7 @@ async function init() {
   showShortcut();
 
   // Load + heal: re-normalise stored apps once so legacy names saved before the
-  // hyphen-spacing fix (e.g. "S-ACME -SAP") get cleaned up in place. Writes only
+  // hyphen-spacing fix (e.g. "S-SBB -SAP") get cleaned up in place. Writes only
   // when something actually changed.
   try {
     apps = await mutateApps((current) => {

@@ -226,7 +226,8 @@ Full details are in [PRIVACY.md](PRIVACY.md).
 - **Tests:** Vitest with a coverage gate over all of `src/` (≥ 80%; the
   `src/lib/` core additionally ≥ 95% statements/lines/functions and ≥ 85%
   branches), plus source security checks (no hardcoded keys, no plain-http URLs,
-  no disabled TLS).
+  no disabled TLS) and one for made-up data: an e-mail address or a GUID anywhere
+  in the tree has to look invented (`example.com`, an id of zeros).
 - **Docs:** kept in-repo (README + `docs/`); commit history is the record (no
   `CHANGELOG.md`).
 

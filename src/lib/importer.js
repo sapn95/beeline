@@ -75,7 +75,7 @@ const ACCOUNT_PARAMS = new Set(['login_hint', 'auth_upn', 'user_email', 'upn', '
 
 /**
  * Best-guess the Microsoft account these scraped apps belong to, by reading the
- * email embedded in their deep-link URLs (e.g. `?login_hint=a@example.com`). Returns the
+ * email embedded in their deep-link URLs (e.g. `?login_hint=a@b.ch`). Returns the
  * most common email, or null. Used to surface WHICH account an import came from
  * so a multi-account / multi-profile mismatch is visible rather than silent.
  * @param {Array<{url?: string}>} apps
