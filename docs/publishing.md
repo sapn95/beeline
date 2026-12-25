@@ -70,14 +70,27 @@ Follow Google's guide:
 
 ### 4. Add the four GitHub Actions secrets
 
+The two ids are not secret:
+
 ```bash
 gh secret set CHROME_EXTENSION_ID  --body "ahcijedndjdoigcipppnkklgmlndkhka"
 gh secret set CHROME_CLIENT_ID     --body "<client id>"
-# The two that are secret go in without --body: gh then asks for the value, so
-# it never sits in the shell history or shows in the process list.
+```
+
+The client secret and the refresh token are. Without `--body`, `gh` asks for the
+value, so these two commands leave it neither in the shell history nor in the
+process list. Run them one at a time and paste the value when asked:
+
+```bash
 gh secret set CHROME_CLIENT_SECRET
+```
+
+```bash
 gh secret set CHROME_REFRESH_TOKEN
 ```
+
+The helper in step 3 is the exception: it takes the client secret as an
+argument, so that value does end up in both places.
 
 Or in the UI — Repo → **Settings → Secrets and variables → Actions → New
 repository secret** — using the same names:
@@ -101,11 +114,13 @@ i.e. Testing → **In production**) and the token stops expiring — that is the
 permanent fix, and it needs no verification for an app that only requests the
 `chromewebstore` scope for its own developer account.
 
-Renewing by hand, when it does expire (`invalid_grant` in the release log):
+Renewing by hand, when it does expire (`invalid_grant` in the release log): mint
+a new token, then store it. The second command asks for the value; paste the new
+token there.
 
 ```bash
 node scripts/get-cws-token.mjs <CLIENT_ID> <CLIENT_SECRET>   # BROWSER="Google Chrome"
-gh secret set CHROME_REFRESH_TOKEN   # asks for the value: paste the new token there
+gh secret set CHROME_REFRESH_TOKEN
 ```
 
 Then re-publish the version that missed its store — **Actions → Release → Run

@@ -56,16 +56,29 @@ describe('store credentials', () => {
     'docs/publishing.md',
     '.github/workflows/credentials-check.yml',
   ];
-  const SECRET_ON_THE_COMMAND_LINE =
-    /gh secret set\s+(CHROME_CLIENT_SECRET|CHROME_REFRESH_TOKEN|AMO_JWT_SECRET)\b.*--body/;
+  const COMMAND =
+    /gh secret set\s+(CHROME_CLIENT_SECRET|CHROME_REFRESH_TOKEN|AMO_JWT_SECRET)\b(.*)/;
 
-  it('never puts a store secret on a command line', () => {
+  /** What each place writes behind the name of a store secret. */
+  function argumentsIn(place) {
+    const lines = readFileSync(join(ROOT, place), 'utf8').split('\n');
+    const found = lines.map((line) => COMMAND.exec(line)?.[2]).filter((rest) => rest !== undefined);
+    // The command is there at all, or this would pass on an empty file.
+    expect(found.length, place).toBeGreaterThan(0);
+    return found;
+  }
+
+  it('never gives gh a store secret as an argument', () => {
     for (const place of PLACES) {
-      const text = readFileSync(join(ROOT, place), 'utf8');
-      // The command is there at all, or this would pass on an empty file.
-      expect(text, place).toContain('gh secret set CHROME_REFRESH_TOKEN');
-      const lines = text.split('\n').filter((line) => SECRET_ON_THE_COMMAND_LINE.test(line));
-      expect(lines, place).toEqual([]);
+      for (const rest of argumentsIn(place)) expect(rest, place).not.toMatch(/\s(--body|-b)/);
+    }
+  });
+
+  it('gives a command that can be pasted as it stands', () => {
+    // An interactive zsh, the shell of a Mac, does not take # for a comment: gh
+    // would get every word of the remark as an argument and refuse the command.
+    for (const place of PLACES) {
+      for (const rest of argumentsIn(place)) expect(rest, place).not.toContain('#');
     }
   });
 });
