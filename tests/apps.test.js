@@ -56,8 +56,8 @@ describe('normalizeApp', () => {
   });
 
   it('heals stray spaces around joining hyphens but keeps real separators', () => {
-    expect(normalizeApp({ name: 'S-SBB -SAP-DEV2-NWGW', url: 'https://a.com' }).name).toBe(
-      'S-SBB-SAP-DEV2-NWGW',
+    expect(normalizeApp({ name: 'S-ACME -SAP-DEV2-GW', url: 'https://a.com' }).name).toBe(
+      'S-ACME-SAP-DEV2-GW',
     );
     expect(normalizeApp({ name: 'S4- SAML2', url: 'https://a.com' }).name).toBe('S4-SAML2');
     // A spaced " - " separator (both sides) is intentional — leave it.
@@ -195,7 +195,7 @@ describe('withAwsRegion', () => {
   const launcher = 'https://launcher.myapps.microsoft.com/api/signin/x?tenantId=t';
 
   it('adds a RelayState region deep-link for aws-named launcher apps', () => {
-    const out = withAwsRegion(launcher, 'SBB AWS int-nonprod', 'eu-central-1');
+    const out = withAwsRegion(launcher, 'Acme AWS int-nonprod', 'eu-central-1');
     expect(new URL(out).searchParams.get('RelayState')).toBe(
       'https://console.aws.amazon.com/console/home?region=eu-central-1',
     );
@@ -356,7 +356,7 @@ describe('one app, two tiles', () => {
   });
 
   it('ignores the account, the entry point and the tracking tail', () => {
-    const bare = 'https://sbb-my.example.com/personal/me/x.aspx';
+    const bare = 'https://acme-my.example.com/personal/me/x.aspx';
     expect(appId(`${bare}?login_hint=me@example.com&source=waffle`)).toBe(appId(bare));
     expect(appId(`${bare}?utm_source=office&utm_medium=app_launcher`)).toBe(appId(bare));
     expect(appId(`${bare}?referrer=OfficeHome&referrerScenario=AppLauncher`)).toBe(appId(bare));

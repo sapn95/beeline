@@ -621,7 +621,7 @@ describe('removing what the filter is showing', () => {
       apps: SOME,
       mutate: (c) => {
         c.contextualIdentities = {
-          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
         };
       },
     });
@@ -677,7 +677,7 @@ describe('adding an app into a container', () => {
     apps,
     mutate: (c) => {
       c.contextualIdentities = {
-        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
       };
     },
   });
@@ -688,7 +688,7 @@ describe('adding an app into a container', () => {
     expect($('add-container-row').hidden).toBe(false);
     expect([...$('add-container').options].map((o) => o.textContent)).toEqual([
       'No container',
-      'SBB',
+      'Acme',
     ]);
   });
 
@@ -699,7 +699,7 @@ describe('adding an app into a container', () => {
       ...withContainers(),
       mutate: (c) => {
         c.contextualIdentities = {
-          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
         };
         c.permissions.request = vi.fn(async () => false);
       },
@@ -760,7 +760,7 @@ describe('the launcher pre-filter setting', () => {
     apps: [],
     mutate: (c) => {
       c.contextualIdentities = {
-        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
       };
     },
   };
@@ -848,7 +848,7 @@ describe('rebuilding after a container changed', () => {
       apps: [],
       mutate: (c) => {
         c.contextualIdentities = {
-          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
           onUpdated: makeEventStub(),
         };
         const real = c.storage.sync.get.bind(c.storage.sync);
@@ -877,7 +877,7 @@ describe('rebuilding after a container changed', () => {
       settings: { hiddenContainers: [WORK] },
       mutate: (c) => {
         c.contextualIdentities = {
-          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+          query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
           onUpdated: makeEventStub(),
         };
       },
@@ -901,7 +901,7 @@ describe('rebuilding after a container changed', () => {
     // '' would mean "no container", silently hiding every contained app — with
     // the filter control now hidden, so there is nothing left to undo it with.
     const url = 'https://plain.example.com/';
-    const opts = withEvents([{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]);
+    const opts = withEvents([{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]);
     opts.apps = [
       { id: appId(url), name: 'Plain', url, source: 'myapps' },
       {
@@ -954,7 +954,7 @@ describe('a JSON file is not a browser', () => {
     // container here — which opens as the wrong identity.
     await importFile(
       [record({ container: 'firefox-container-99' })],
-      [{ cookieStoreId: WORK, name: 'SBB' }],
+      [{ cookieStoreId: WORK, name: 'Acme' }],
     );
     expect(stored()[0].container).toBeUndefined();
   });
@@ -977,7 +977,7 @@ describe('a JSON file is not a browser', () => {
   });
 
   it('keeps a container this browser really has', async () => {
-    await importFile([record({ container: WORK })], [{ cookieStoreId: WORK, name: 'SBB' }]);
+    await importFile([record({ container: WORK })], [{ cookieStoreId: WORK, name: 'Acme' }]);
     expect(stored()[0].container).toBe(WORK);
   });
 
@@ -1015,7 +1015,7 @@ describe('filtering by container', () => {
     mutate: (c) => {
       c.contextualIdentities = {
         query: vi.fn(async () => [
-          { cookieStoreId: WORK, name: 'SBB', color: 'red' },
+          { cookieStoreId: WORK, name: 'Acme', color: 'red' },
           { cookieStoreId: HOME, name: 'Personal', color: 'green' },
         ]),
       };
@@ -1028,7 +1028,7 @@ describe('filtering by container', () => {
     expect([...$('filter-container').options].map((o) => o.textContent)).toEqual([
       'All containers',
       'No container',
-      'SBB',
+      'Acme',
       'Personal',
     ]);
     expect($('filter-container-wrap').hidden).toBe(false);
@@ -1040,7 +1040,7 @@ describe('filtering by container', () => {
     $('filter-container').value = WORK;
     $('filter-container').dispatchEvent(new Event('change'));
     expect(rowNames()).toEqual(['Calendar']);
-    expect(rows()[0].querySelector('.badge').textContent).toContain('SBB');
+    expect(rows()[0].querySelector('.badge').textContent).toContain('Acme');
   });
 
   it('can show the ones with no container, which no text can express', async () => {
@@ -1057,7 +1057,7 @@ describe('filtering by container', () => {
     // container is the only thing that tells the two rows apart.
     await mount(withContainers);
     await flush();
-    $('app-filter').value = 'sbb';
+    $('app-filter').value = 'acme';
     $('app-filter').dispatchEvent(new Event('input'));
     expect(rowNames()).toEqual(['Calendar']);
     expect($('count').textContent).toBe('1 found · 3 total');

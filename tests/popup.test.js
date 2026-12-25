@@ -686,7 +686,7 @@ describe('Firefox containers', () => {
     globalThis.chrome = makeChrome({ local: { apps: CONTAINED }, sync: { settings } });
     globalThis.browser = {
       contextualIdentities: {
-        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
       },
       permissions: { contains: vi.fn(async () => granted) },
     };
@@ -708,7 +708,7 @@ describe('Firefox containers', () => {
     expect(plain.classList.contains('contained')).toBe(false);
     expect(contained.classList.contains('contained')).toBe(true);
     expect(contained.style.getPropertyValue('--container')).toBe('#ff613d'); // Firefox red
-    expect(contained.title).toBe('https://outlook.example.com/\nOpens in the SBB container');
+    expect(contained.title).toBe('https://outlook.example.com/\nOpens in the Acme container');
     // Every row spells its full launch URL out on hover, contained or not.
     expect(plain.title).toBe('https://outlook.example.com/');
     // The subtitle stays the host — the colour carries the container.
@@ -721,7 +721,7 @@ describe('Firefox containers', () => {
     globalThis.chrome = makeChrome({ local: { apps: CONTAINED }, sync: { settings: {} } });
     globalThis.browser = {
       contextualIdentities: {
-        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'chartreuse' }]),
+        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'chartreuse' }]),
       },
       permissions: { contains: vi.fn(async () => true) },
     };
@@ -777,7 +777,7 @@ describe('how strongly a container is marked', () => {
     });
     globalThis.browser = {
       contextualIdentities: {
-        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
       },
       permissions: { contains: vi.fn(async () => true) },
     };
@@ -796,7 +796,7 @@ describe('how strongly a container is marked', () => {
     // leaves a list of several hundred rows quiet enough to read.
     await mountWith();
     expect(document.getElementById('results').dataset.container).toBe('chip');
-    expect(rows()[0].querySelector('.cchip').textContent).toBe('SBB');
+    expect(rows()[0].querySelector('.cchip').textContent).toBe('Acme');
   });
 
   it.each(['fill', 'outline', 'edge'])('honours the %s setting', async (style) => {
@@ -823,7 +823,7 @@ describe('the My Apps fallback with containers', () => {
     globalThis.chrome = makeChrome({ local: { apps }, sync: { settings: {} } });
     globalThis.browser = {
       contextualIdentities: {
-        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'SBB', color: 'red' }]),
+        query: vi.fn(async () => [{ cookieStoreId: WORK, name: 'Acme', color: 'red' }]),
       },
       permissions: { contains: vi.fn(async () => true) },
     };
@@ -847,7 +847,7 @@ describe('the My Apps fallback with containers', () => {
     await mountMixed(MIXED);
     expect(rows().map((li) => li.querySelector('.name').textContent)).toEqual([
       'Search My Apps for “nothing matches this”',
-      'Search My Apps for “nothing matches this” (SBB)',
+      'Search My Apps for “nothing matches this” (Acme)',
     ]);
   });
 
@@ -901,7 +901,7 @@ describe('the launcher container pre-filter', () => {
     globalThis.browser = {
       contextualIdentities: {
         query: vi.fn(async () => [
-          { cookieStoreId: WORK, name: 'SBB', color: 'red' },
+          { cookieStoreId: WORK, name: 'Acme', color: 'red' },
           { cookieStoreId: HOME, name: 'Personal', color: 'green' },
         ]),
       },
@@ -945,7 +945,7 @@ describe('the launcher container pre-filter', () => {
     search.dispatchEvent(new Event('input'));
     expect(names()).toEqual([
       'Search My Apps for “nothing matches this”',
-      'Search My Apps for “nothing matches this” (SBB)',
+      'Search My Apps for “nothing matches this” (Acme)',
     ]);
   });
 
