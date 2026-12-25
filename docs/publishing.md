@@ -133,10 +133,13 @@ git push --follow-tags
 2. runs lint, `prettier --check` and the full coverage-gated test suite, and
    stops there if anything is red — no bump, no tag, nothing published;
 3. picks the bump from the Conventional Commits since that tag (`feat:` → minor,
-   `!` / `BREAKING CHANGE` → major, otherwise patch), runs `npm version`, and
-   pushes the commit + tag;
-4. continues into the normal build → GitHub release → store publish steps in the
-   same run.
+   `!` / `BREAKING CHANGE` → major, otherwise patch), runs `npm version`, builds
+   both packages and lints the Firefox one. All of it stays on the runner, so a
+   package that is refused leaves no release commit on `main`;
+4. lands the version commit on `main` through a pull request of its own
+   (`release/vX.Y.Z`, squash-merged once the required checks are green) and tags
+   `main` after that merge;
+5. creates the GitHub release and publishes to the stores, in the same run.
 
 The tag push triggers `release.yml`, which:
 
@@ -269,7 +272,7 @@ here rather than rediscovered.
   `Buffer` appended to a `FormData` goes out as `application/octet-stream`, and
   a perfectly good PNG comes back as _"Images must be either PNG or JPG."_ Wrap
   it: `new Blob([buf], { type: 'image/png' })`.
-- **Uploads are paced about 21 seconds apart.** Preview create and delete count
+- **Uploads are paced 23 seconds apart.** Preview create and delete count
   against the same add-on submission throttle as the version upload that
   `web-ext sign` made minutes earlier — 3 a minute, 10 an hour — and a naive
   loop `429`s on its fourth call. A sync that would need more than the hour's

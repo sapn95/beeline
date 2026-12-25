@@ -36,7 +36,7 @@ actually has bound.)
 ## Features
 
 - ⚡ **Instant** — pure, dependency-free logic renders the list straight from
-  local storage; no network round-trip on open.
+  local storage, without waiting for the network.
 - ⌨️ **Keyboard-first** — fuzzy search, `↑`/`↓` to navigate, `Enter` to launch,
   `Esc` to clear/close. Matched letters are highlighted.
 - 🔤 **Type the words in any order** — every word you type has to appear, and
@@ -71,15 +71,16 @@ actually has bound.)
   showing the folder it lives in, and ranked just below an app of the same
   relevance). Off by default; the `bookmarks` permission is only requested when
   you switch it on, and handed back when you switch it off.
-- 🖼️ **Icons that are actually there** — an imported tile brings its logo with
-  it; bookmarks, apps with no logo in your tenant, and apps you added by hand
-  borrow the icon your browser has already cached locally, and fall back to the
-  app's initial when even that is empty.
+- 🖼️ **Icons that are actually there** — an imported tile shows the logo My
+  Apps gave it, loaded from the address it had there; bookmarks, apps with no
+  logo in your tenant, and apps you added by hand borrow the icon your browser
+  has already cached locally, and fall back to the app's initial when even that
+  is empty.
 - 🔎 **Fallback search** — when nothing matches what you typed, hit Enter to
   search My Apps or your default web search engine (configurable in settings).
-- 🔒 **Private by design** — everything stays in your browser; no telemetry. Host
-  access to `myapplications.microsoft.com` is requested only when you first
-  import or sync.
+- 🔒 **Private by design** — your app list and launch counts stay in your browser;
+  no telemetry. Host access to `myapplications.microsoft.com` is requested only
+  when you first import or sync.
 
 ## Visuals
 
@@ -212,10 +213,16 @@ generate the credentials — is in [docs/publishing.md](docs/publishing.md).
 
 Beeline stores your app list and launch counts in local browser storage, and a
 few small settings in browser sync storage (Chrome sync / Firefox Sync). It
-makes **no external network calls** of its own and contains **no analytics or
-telemetry** — site icons come from the browser's own local cache, not from a
-favicon service. The only host access is `myapplications.microsoft.com`, used on
-demand to import/sync your own app tiles.
+sends none of this to anyone and contains **no analytics or telemetry**. The one
+thing the popup loads over the network is the logo of an imported tile: only its
+address is stored, and each time the popup draws that row the image is loaded
+from the host My Apps served it from. An app list imported from a JSON file can
+carry such an address too, so import only a file you trust. Every other icon
+comes from the browser's own local cache, not from a favicon service. The only
+host access is `myapplications.microsoft.com`, used to read your own app tiles:
+when you import, and after that by itself when you visit that page and, on a
+timer, from a tab of it that is still open. Both can be switched off in the
+settings.
 Full details are in [PRIVACY.md](PRIVACY.md).
 
 ## Conventions

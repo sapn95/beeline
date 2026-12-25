@@ -172,7 +172,9 @@ sequenceDiagram
   handicap so an app always wins a tie, and a bookmark whose URL is already an
   app is dropped.
 - **Icons come from the tile first, the browser second.** A scraped tile brings
-  its own logo, which is stored with the app. Everything else — bookmarks, apps
+  the address of its own logo, and that address is what is stored with the app:
+  the popup loads the image from there each time it draws the row, which is a
+  request to whatever host served the logo. Everything else — bookmarks, apps
   whose tenant uploaded no logo, hand-added apps — falls back to the local
   favicon cache, and to the app's initial if that has nothing either. My Apps
   launcher links deliberately skip the favicon step: they all share one host, so
