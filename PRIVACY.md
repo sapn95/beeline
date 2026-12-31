@@ -1,6 +1,6 @@
 # Privacy Policy — Beeline (Fast App Launcher)
 
-**Effective date:** 25 December 2026
+**Effective date:** 31 December 2026
 
 Beeline is a browser extension that lets you search and open your own
 Microsoft My Apps / Microsoft Entra single sign-on applications from a fast,
