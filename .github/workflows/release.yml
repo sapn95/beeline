@@ -337,6 +337,12 @@ jobs:
               # This exact version is already uploaded — a retry after the publish
               # step failed. Nothing to upload, but DO go on and publish it.
               echo "::notice::Version already uploaded — continuing to publish it."
+            elif grep -qF "than the published package: ${TAG#v}." <<<"$out"; then
+              # PKG_INVALID_VERSION_NUMBER, naming this very version: it is through
+              # the review and public. Nothing to upload and nothing to publish.
+              echo "already=true" >> "$GITHUB_OUTPUT"
+              echo "::notice::$TAG is already public in the Chrome Web Store."
+              exit 0
             elif grep -qiE 'ITEM_NOT_UPDATABLE|pending review' <<<"$out"; then
               # The store refuses uploads while a prior submission is in review.
               # Soft skip: the GitHub release still succeeded. The next step turns
@@ -382,6 +388,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
           BLOCKED: ${{ steps.cwspublish.outputs.blocked }}
+          ALREADY: ${{ steps.cwspublish.outputs.already }}
           REPUBLISH: ${{ inputs.tag }}
           TAG: ${{ steps.bump.outputs.tag || steps.plan.outputs.tag }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -397,6 +404,16 @@ jobs:
           existing="$(gh issue list --repo "$REPO" --state open --limit 100 \
             --json number,title \
             --jq "[.[] | select(.title == \"$TITLE\")] | .[0].number // empty")"
+
+          # Chrome had this version before the run. That settles an issue about
+          # this version and says nothing about one that tracks another.
+          if [ "$ALREADY" = 'true' ] && [ -n "$existing" ]; then
+            tracked="$(gh issue view "$existing" --repo "$REPO" --json body,comments \
+              --jq '[.body, .comments[].body] | map(select(startswith("Tag: "))) | last // ""')"
+            if [[ "$tracked" != "Tag: \`$TAG\`"* ]]; then
+              exit 0
+            fi
+          fi
 
           if [ -z "$BLOCKED" ]; then
             if [ -n "$existing" ]; then
